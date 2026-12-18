@@ -1,20 +1,31 @@
-"""Deterministic make.fun entry: writes one fixed line to /output/entry.txt.
+"""Entry: the excuse texted to a boss after waking two hours late."""
 
-No dependencies, network, randomness, or secrets. For local testing only,
-falls back to ./output/entry.txt beside this file when /output is absent.
-"""
+import os
 
-from pathlib import Path
+EXCUSE = (
+    "Sorry boss, my alarm clock filed for divorce at dawn and "
+    "kept the snooze button in the settlement."
+)
 
-TEXT = "Sorry, boss, I just woke up two hours late: apparently my body filed for PTO without telling either of us; I'm on my way."
+
+def validate(line: str) -> str:
+    """Enforce the form: one message under 25 words and 180 characters."""
+    if "\n" in line.strip():
+        raise ValueError("excuse must be a single line")
+    if len(line.split()) >= 25:
+        raise ValueError("excuse must stay under 25 words")
+    if len(line) > 180:
+        raise ValueError("excuse must fit in 180 characters")
+    if "sorry" not in line.lower():
+        raise ValueError("excuse should at least start with sorry")
+    return line
 
 
 def main() -> None:
-    output_dir = Path("/output")
-    if not output_dir.is_dir():
-        output_dir = Path(__file__).resolve().parent / "output"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(TEXT, encoding="utf-8")
+    line = validate(EXCUSE)
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+        handle.write(line + "\n")
 
 
 if __name__ == "__main__":
